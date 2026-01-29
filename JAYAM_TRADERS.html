@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1e3a8a">
+    <title>JAYAM TRADERS</title>
+    
+    <!-- App Icons -->
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/2666/2666505.png">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2666/2666505.png">
+    
+    <style>
+        /* --- STYLES --- */
+        :root {
+            --primary: #1e3a8a; --primary-light: #3b82f6; --bg: #f8fafc;
+            --surface: #ffffff; --text: #1f2937; --text-light: #6b7280;
+            --danger: #ef4444; --success: #10b981; --warning: #f59e0b;
+            --border: #e2e8f0; --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg); margin: 0; padding: 0; color: var(--text); padding-bottom: 90px; overscroll-behavior-y: none; }
+
+        /* HEADER */
+        header { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 16px; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center; }
+        h1 { margin: 0; font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+        .icon-btn { background: rgba(255,255,255,0.2); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; transition: background 0.2s; }
+        .icon-btn:active { background: rgba(255,255,255,0.4); }
+        .lang-badge { position: absolute; bottom: -2px; right: -2px; font-size: 9px; background: #000; color: #fff; padding: 1px 3px; border-radius: 4px; font-weight: bold; }
+
+        /* LAYOUT */
+        .container { padding: 16px; max-width: 600px; margin: 0 auto; animation: fadeIn 0.3s ease-in-out; }
+        .card { background: var(--surface); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+        .hidden { display: none !important; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* FORMS */
+        label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--text-light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        input, select { width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; margin-bottom: 16px; background: #f9fafb; transition: all 0.2s; }
+        input:focus, select:focus { border-color: var(--primary-light); background: #fff; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+        .row { display: flex; gap: 12px; }
+        .col { flex: 1; }
+
+        /* BUTTONS */
+        button { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.1s, opacity 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        button:active { transform: scale(0.98); }
+        .btn-primary { background-color: var(--primary); color: white; box-shadow: 0 4px 6px -1px rgba(30, 58, 138, 0.3); }
+        .btn-success { background-color: var(--success); color: white; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3); } 
+        .btn-danger { background-color: #fee2e2; color: var(--danger); }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; }
+        .btn-float { position: fixed; bottom: 85px; right: 20px; width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: white; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3); z-index: 90; font-size: 24px; padding: 0; }
+
+        /* STOCK CARDS (NEW) */
+        .stock-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        .stock-card { background: white; border-radius: 16px; padding: 16px; border: 1px solid var(--border); box-shadow: var(--shadow); position: relative; overflow: hidden; }
+        .stock-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--primary); }
+        .stock-card.low-stock::before { background: var(--danger); }
+        .stock-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .stock-title { font-size: 17px; font-weight: 700; color: var(--text); }
+        .stock-sub { font-size: 13px; color: var(--text-light); }
+        .stock-qty { font-size: 24px; font-weight: 800; color: var(--primary); margin: 10px 0; }
+        .stock-qty small { font-size: 14px; font-weight: 500; color: var(--text-light); }
+        .stock-price { background: #eff6ff; color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .stock-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; border-top: 1px solid #f3f4f6; padding-top: 10px; }
+
+        /* LISTS & TABLES */
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.2s; }
+        .list-item:active { background-color: #f1f5f9; }
+        .list-item:last-child { border-bottom: none; }
+        .item-main { font-weight: 600; font-size: 15px; }
+        .item-sub { font-size: 12px; color: var(--text-light); }
+        .item-value { font-weight: 700; font-size: 16px; color: var(--primary); }
+
+        /* CART */
+        .cart-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 14px; }
+        .cart-table th { text-align: left; border-bottom: 1px solid #ddd; padding: 8px; color: #666; font-size: 12px; }
+        .cart-table td { border-bottom: 1px solid #eee; padding: 8px; vertical-align: middle; }
+        .cart-remove { color: var(--danger); background: none; border: none; padding: 5px; width: auto; font-size: 18px; box-shadow: none; }
+
+        /* ALERTS */
+        .alert { padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+
+        /* NAV */
+        .nav-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--surface); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0; padding-bottom: max(10px, env(safe-area-inset-bottom)); z-index: 100; box-shadow: 0 -4px 6px -1px rgba(0,0,0,0.05); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #9ca3af; background: none; border: none; width: auto; padding: 5px; box-shadow: none; }
+        .nav-item.active { color: var(--primary); transform: translateY(-2px); }
+        .nav-item svg { width: 24px; height: 24px; margin-bottom: 2px; }
+
+        /* MODALS & OVERLAYS */
+        .overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index: 200; backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; animation: fadeIn 0.2s; }
+        .modal-content { background: white; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; border-radius: 16px; padding: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); position: relative; }
+        .modal-header { font-size: 18px; font-weight: bold; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        
+        /* INVOICE SPECIFIC */
+        .invoice-box { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; }
+        .invoice-box table { width: 100%; line-height: inherit; text-align: left; }
+        .invoice-box table td { padding: 5px; vertical-align: top; }
+        .invoice-box table tr td:nth-child(2) { text-align: right; }
+        .invoice-header { font-size: 20px; font-weight: 800; color: #1e3a8a; text-transform: uppercase; }
+        .invoice-total { border-top: 2px solid #1e3a8a; font-weight: bold; font-size: 16px; padding-top: 10px; margin-top: 10px; display: flex; justify-content: space-between;}
+        
+        @media print {
+            body * { visibility: hidden; }
+            #invoice-print-area, #invoice-print-area * { visibility: visible; }
+            #invoice-print-area { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 20px; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div>
+            <h1 id="app-title">JAYAM TRADERS</h1>
+            <div style="font-size: 11px; opacity: 0.9;" id="app-subtitle">Billing System</div>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" onclick="toggleLang()" id="lang-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                <span class="lang-badge" id="lang-badge">TA</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Content -->
+    <div id="app" class="container"></div>
+
+    <!-- Modals -->
+    
+    <!-- Invoice Modal -->
+    <div id="invoice-modal" class="hidden overlay">
+        <div class="modal-content">
+            <div id="invoice-print-area" class="invoice-box">
+                <!-- Content injected by JS -->
+            </div>
+            <div class="no-print" style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
+                <button onclick="window.print()" class="btn-primary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                    Save as PDF
+                </button>
+                <button onclick="openWhatsAppChat()" class="btn-success">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                    Send on WhatsApp
+                </button>
+                <button onclick="closeModal('invoice-modal')" class="btn-outline">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Stock Modal -->
+    <div id="stock-modal" class="hidden overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="stock-modal-title">Add Stock</span>
+                <button onclick="closeModal('stock-modal')" style="width:auto; padding:5px; background:none; color:#333;">✕</button>
+            </div>
+            <form onsubmit="handleAddStock(event)">
+                <input type="text" id="newProdName" placeholder="Product Name" required>
+                <div class="row">
+                    <div class="col"><input type="text" id="newConc" placeholder="Concentration"></div>
+                    <div class="col"><input type="number" id="newPrice" placeholder="Price/Kg" required></div>
+                </div>
+                <input type="number" id="newStock" placeholder="Stock Quantity (Kg)" step="any" required>
+                <button type="submit" class="btn-primary" id="btn-save-stock">Save Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sale Details Modal -->
+    <div id="sale-details-modal" class="hidden overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Order Details</span>
+                <button onclick="closeModal('sale-details-modal')" style="width:auto; padding:5px; background:none; color:#333;">✕</button>
+            </div>
+            <div id="sale-details-content"></div>
+            <div style="margin-top:20px; display:flex; gap:10px;">
+                <button onclick="reprintInvoice()" class="btn-primary btn-sm">View Invoice</button>
+                <button onclick="closeModal('sale-details-modal')" class="btn-outline btn-sm">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="hidden overlay">
+        <div class="modal-content" style="text-align:center; padding: 30px 20px;">
+            <div style="color:var(--danger); margin-bottom:10px;">
+                <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+            </div>
+            <h3 style="margin:0;">Are you sure?</h3>
+            <p style="color:#666; font-size:14px;">This action cannot be undone. The stock data will be permanently removed.</p>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button onclick="confirmDelete()" class="btn-danger">Yes, Delete</button>
+                <button onclick="closeModal('delete-modal')" class="btn-outline">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="nav-bar">
+        <button class="nav-item active" onclick="switchTab('billing')" id="nav-billing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+            <span id="tab-billing">Billing</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('stock')" id="nav-stock">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            <span id="tab-stock">Stock</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('reports')" id="nav-reports">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            <span id="tab-reports">Reports</span>
+        </button>
+    </nav>
+
+    <!-- Logic -->
+    <script>
+        const dict = {
+            en: {
+                app_title: "JAYAM TRADERS", app_subtitle: "Billing Software", tab_billing: "Billing", tab_stock: "Stock", tab_reports: "Reports",
+                new_sale_entry: "New Sale Entry", customer_name: "Customer Name", phone: "Phone", dob: "Date of Birth", id_type: "ID Type", id_num: "ID Number",
+                address: "Address", select_product: "-- Select Product --", product: "Product", qty: "Quantity (Kg)", unit: "Unit", total_cost: "Total", purpose: "Purpose",
+                add_item: "Add to Bill", cart: "Items in Bill", complete_sale: "Validate & Save", sale_recorded: "Sale Recorded!", inv_updated: "Inventory Updated.",
+                save_pdf: "Print / Save PDF Bill", send_whatsapp: "Open WhatsApp Chat", start_new: "Start New Sale", add_inventory: "Add Inventory", edit_product: "Edit Product",
+                prod_name_ph: "Product Name", conc_ph: "Concentration", price_ph: "Price per Kg", stock_ph: "Stock Qty (Kg)", update_prod: "Update Product",
+                add_prod: "Save Product", cancel_edit: "Cancel", current_stock: "Current Stock", no_stock: "No products added. Tap + to add.", delete: "Delete", edit: "Edit",
+                sales_register: "Sales Register", download_csv: "Export to Excel", no_sales: "No sales recorded yet.", age_blocked: "Age: {age} (BLOCKED)", age_allowed: "Age: {age} (OK)",
+                avail_stock: "Available: {stock} Kg", insufficient: "Low Stock! Only {stock} Kg available.", underage_error: "Customer Underage",
+                data_mgmt: "Data Management", backup_data: "Backup Data", restore_data: "Restore Data", backup_desc: "Save data to keep it safe.", restore_success: "Restored successfully!", restore_fail: "Error restoring data.",
+                confirm_delete: "Delete this product?", remove: "Remove", empty_cart: "No items in bill.",
+                fill_all_item: "Please fill all item fields.", cart_total: "Grand Total", view_details: "Click row for details"
+            },
+            ta: {
+                app_title: "ஜெயம் டிரேடர்ஸ்", app_subtitle: "பில்லிங் மென்பொருள்", tab_billing: "பில்லிங்", tab_stock: "சரக்கு", tab_reports: "பதிவேடு",
+                new_sale_entry: "புதிய விற்பனை", customer_name: "வாடிக்கையாளர் பெயர்", phone: "தொலைபேசி", dob: "பிறந்த தேதி", id_type: "அடையாள அட்டை", id_num: "அடையாள எண்",
+                address: "முகவரி", select_product: "-- பொருளைத் தேர்ந்தெடுக்கவும் --", product: "பொருள்", qty: "அளவு (கிலோ)", unit: "அலகு", total_cost: "விலை", purpose: "நோக்கம்",
+                add_item: "பில்லில் சேர்", cart: "பில்லில் உள்ள பொருட்கள்", complete_sale: "சரிபார்த்து சேமி", sale_recorded: "விற்பனை பதிவு செய்யப்பட்டது!", inv_updated: "சரக்கு புதுப்பிக்கப்பட்டது.",
+                save_pdf: "PDF சேமி", send_whatsapp: "WhatsApp திறக்கவும்", start_new: "புதிய விற்பனை", add_inventory: "சரக்கு சேர்", edit_product: "சரக்கு மாற்றம்",
+                prod_name_ph: "பெயர்", conc_ph: "செறிவு", price_ph: "விலை/கிலோ", stock_ph: "இருப்பு (கிலோ)", update_prod: "புதுப்பி",
+                add_prod: "சேமி", cancel_edit: "ரத்து", current_stock: "தற்போதைய இருப்பு", no_stock: "சரக்கு இல்லை. + ஐ அழுத்தவும்.", delete: "நீக்கு", edit: "மாற்று",
+                sales_register: "விற்பனை பதிவேடு", download_csv: "Excel பதிவிறக்கம்", no_sales: "விற்பனை இல்லை.", age_blocked: "வயது: {age} (தடை)", age_allowed: "வயது: {age} (சரி)",
+                avail_stock: "இருப்பு: {stock} Kg", insufficient: "இருப்பு குறைவு! {stock} Kg மட்டுமே உள்ளது.", underage_error: "வயது போதவில்லை",
+                data_mgmt: "தரவு மேலாண்மை", backup_data: "Backup சேமி", restore_data: "Restore மீட்டெடு", backup_desc: "தரவை பாதுகாப்பாக சேமிக்கவும்.", restore_success: "மீட்டெடுக்கப்பட்டது!", restore_fail: "தோல்வி.",
+                confirm_delete: "நீக்கவா?", remove: "நீக்கு", empty_cart: "காலியாக உள்ளது.",
+                fill_all_item: "விவரங்களை நிரப்பவும்.", cart_total: "மொத்தம்", view_details: "விவரங்களுக்கு அழுத்தவும்"
+            }
+        };
+
+        const DB = {
+            getProducts: () => JSON.parse(localStorage.getItem('acid_products') || '[]'),
+            saveProducts: (data) => localStorage.setItem('acid_products', JSON.stringify(data)),
+            getSales: () => JSON.parse(localStorage.getItem('acid_sales') || '[]'),
+            saveSales: (data) => localStorage.setItem('acid_sales', JSON.stringify(data)),
+        };
+
+        let currentTab = 'billing';
+        let currentLang = localStorage.getItem('app_lang') || 'en';
+        let products = DB.getProducts();
+        let sales = DB.getSales();
+        let currentSale = null;
+        let selectedSaleForView = null; // For reporting
+        let editingId = null;
+        let deleteId = null; // For delete modal
+        let billingState = { name: '', phone: '', dob: '', idType: 'Aadhar', idNum: '', address: '', prodId: '', qty: '', purpose: '', cart: [] };
+
+        function t(key) { return dict[currentLang][key] || key; }
+        function init() { updateStaticText(); render(); }
+        function toggleLang() { currentLang = currentLang === 'en' ? 'ta' : 'en'; localStorage.setItem('app_lang', currentLang); updateStaticText(); render(); }
+        function updateStaticText() {
+            document.getElementById('app-title').innerText = t('app_title');
+            document.getElementById('app-subtitle').innerText = t('app_subtitle');
+            document.getElementById('tab-billing').innerText = t('tab_billing');
+            document.getElementById('tab-stock').innerText = t('tab_stock');
+            document.getElementById('tab-reports').innerText = t('tab_reports');
+            document.getElementById('lang-badge').innerText = currentLang === 'en' ? 'EN' : 'TA';
+        }
+        function switchTab(tab) { currentTab = tab; document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active')); document.getElementById(`nav-${tab}`).classList.add('active'); render(); }
+        function render() {
+            const app = document.getElementById('app'); app.innerHTML = '';
+            if (currentTab === 'billing') renderBilling(app);
+            else if (currentTab === 'stock') renderStock(app);
+            else if (currentTab === 'reports') renderReports(app);
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+
+        // --- BILLING ---
+        function renderBilling(container) {
+            if (currentSale) {
+                container.innerHTML = `
+                    <div class="card" style="text-align: center; padding: 40px 20px;">
+                        <div style="color: var(--success); margin-bottom: 15px;"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+                        <h2>${t('sale_recorded')}</h2>
+                        <p style="color: var(--text-light);">${t('inv_updated')}</p>
+                        <br>
+                        <button onclick="renderInvoiceForPrint(currentSale); openModal('invoice-modal')" class="btn-primary">${t('save_pdf')}</button>
+                        <br>
+                        <button onclick="resetSale()" class="btn-outline">${t('start_new')}</button>
+                    </div>`;
+                return;
+            }
+
+            let productOptions = `<option value="">${t('select_product')}</option>`;
+            products.forEach(p => {
+                const selected = billingState.prodId == p.id ? 'selected' : '';
+                productOptions += `<option value="${p.id}" ${selected}>${p.name} (Kg)</option>`;
+            });
+
+            // Cart HTML
+            let cartHtml = '';
+            let cartTotal = 0;
+            if (billingState.cart.length > 0) {
+                cartHtml = `<table class="cart-table"><thead><tr><th>${t('product')}</th><th>${t('qty')}</th><th>${t('total_cost')}</th><th></th></tr></thead><tbody>`;
+                billingState.cart.forEach((item, idx) => {
+                    cartTotal += parseFloat(item.total);
+                    cartHtml += `<tr><td>${item.productName}<br><small>${item.purpose}</small></td><td>${item.displayQty}</td><td>₹${item.total}</td><td style="text-align:right"><button onclick="removeFromCart(${idx})" class="cart-remove">×</button></td></tr>`;
+                });
+                cartHtml += `</tbody></table><div style="text-align:right; font-weight:bold; margin-bottom:15px; font-size:16px;">${t('cart_total')}: ₹${cartTotal.toFixed(2)}</div>`;
+            } else {
+                cartHtml = `<div style="text-align:center; color:#999; padding:20px; font-size:13px; border:2px dashed #e5e7eb; border-radius:8px; margin-bottom:15px;">${t('empty_cart')}</div>`;
+            }
+
+            container.innerHTML = `
+                <div class="card">
+                    <h3>${t('new_sale_entry')}</h3>
+                    <label>${t('customer_name')}</label><input type="text" id="custName" value="${billingState.name}" oninput="billingState.name = this.value" required>
+                    <div class="row">
+                        <div class="col"><label>${t('phone')}</label><input type="tel" id="custPhone" value="${billingState.phone}" oninput="billingState.phone = this.value" required></div>
+                        <div class="col"><label>${t('dob')}</label><input type="date" id="custDob" value="${billingState.dob}" onchange="billingState.dob = this.value; calculateAge(this.value)" required></div>
+                    </div>
+                    <div id="ageAlert" class="hidden alert"></div>
+                    <div class="row">
+                        <div class="col"><label>${t('id_type')}</label><select id="idType" onchange="billingState.idType = this.value"><option>Aadhar</option><option>Voter ID</option><option>License</option></select></div>
+                        <div class="col"><label>${t('id_num')}</label><input type="text" id="idNum" value="${billingState.idNum}" oninput="billingState.idNum = this.value" required></div>
+                    </div>
+                    <label>${t('address')}</label><input type="text" id="address" value="${billingState.address}" oninput="billingState.address = this.value" required>
+                    <hr style="border:0; border-top:1px solid var(--border); margin: 20px 0;">
+                    
+                    <div style="background:#f8fafc; padding:15px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:15px;">
+                        <label>${t('product')}</label><select id="prodId" onchange="changeProduct(this.value)">${productOptions}</select>
+                        <div id="stockDisplay" class="hidden" style="margin-bottom: 15px; font-size: 13px; font-weight:600; color: var(--primary);"></div>
+                        <div class="row">
+                            <div class="col"><label>${t('qty')}</label><input type="number" id="qty" step="any" value="${billingState.qty}" oninput="billingState.qty = this.value;"></div>
+                        </div>
+                        <label>${t('purpose')}</label><input type="text" id="purpose" value="${billingState.purpose}" oninput="billingState.purpose = this.value">
+                        <button type="button" class="btn-outline" style="border-style:dashed; color: var(--primary); border-color: var(--primary);" onclick="addItemToCart()">+ ${t('add_item')}</button>
+                    </div>
+                    <h3>${t('cart')}</h3>${cartHtml}
+                    <button type="button" class="btn-primary" onclick="handleSaleSubmit()" ${billingState.cart.length === 0 ? 'disabled style="opacity:0.5"' : ''}>${t('complete_sale')}</button>
+                </div>`;
+            if(billingState.dob) calculateAge(billingState.dob);
+            if(billingState.prodId) updateStockDisplay(billingState.prodId);
+        }
+
+        function changeProduct(val) {
+            billingState.prodId = val;
+            updateStockDisplay(val);
+        }
+
+        function addItemToCart() {
+            if (!billingState.prodId || !billingState.qty || !billingState.purpose) { alert(t('fill_all_item')); return; }
+            const p = products.find(x => x.id == billingState.prodId);
+            if (!p) return;
+
+            let inputQty = parseFloat(billingState.qty); 
+            
+            // Stock Check
+            let currentCartQty = billingState.cart.filter(i => i.prodId == p.id).reduce((sum, i) => sum + i.qty, 0);
+            if ((currentCartQty + inputQty) > p.stock) {
+                 alert(t('insufficient').replace('{stock}', p.stock));
+                 return;
+            }
+
+            const total = (p.price * inputQty).toFixed(2);
+            billingState.cart.push({
+                prodId: p.id,
+                productName: p.name,
+                qty: inputQty,
+                displayQty: `${inputQty} Kg`,
+                total: total,
+                purpose: billingState.purpose
+            });
+            billingState.prodId = ''; billingState.qty = ''; billingState.purpose = '';
+            render();
+        }
+
+        function removeFromCart(idx) { billingState.cart.splice(idx, 1); render(); }
+
+        let calculatedAge = null;
+        function calculateAge(dateString) {
+            if(!dateString) return;
+            const today = new Date(); const birthDate = new Date(dateString);
+            let age = today.getFullYear() - birthDate.getFullYear();
+            if (today.getMonth() < birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())) age--;
+            calculatedAge = age;
+            const alertBox = document.getElementById('ageAlert');
+            if(alertBox) {
+                alertBox.classList.remove('hidden', 'alert-error', 'alert-success');
+                if (age < 18) { alertBox.classList.add('alert-error'); alertBox.innerText = t('age_blocked').replace('{age}', age); }
+                else { alertBox.classList.add('alert-success'); alertBox.innerText = t('age_allowed').replace('{age}', age); }
+            }
+        }
+
+        function updateStockDisplay(prodId) {
+            const p = products.find(x => x.id == prodId);
+            const disp = document.getElementById('stockDisplay');
+            if(p && disp) {
+                disp.innerText = t('avail_stock').replace('{stock}', p.stock).replace('{unit}', 'Kg').replace('{price}', p.price);
+                disp.classList.remove('hidden');
+            } else if(disp) { disp.classList.add('hidden'); }
+        }
+
+        function handleSaleSubmit() {
+            if (calculatedAge === null || calculatedAge < 18) { alert(t('underage_error')); return; }
+            if (!billingState.name || !billingState.phone || !billingState.idNum || !billingState.address) { alert("Please fill all details."); return; }
+
+            let saleTotal = 0;
+            billingState.cart.forEach(item => {
+                const product = products.find(p => p.id == item.prodId);
+                if(product) product.stock -= item.qty;
+                saleTotal += parseFloat(item.total);
+            });
+
+            let productDesc = billingState.cart.map(i => `${i.productName} (${i.displayQty})`).join(', ');
+            const newSale = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString(),
+                customer: billingState.name,
+                phone: billingState.phone,
+                idType: billingState.idType,
+                idNum: billingState.idNum,
+                address: billingState.address,
+                product: productDesc,
+                items: billingState.cart,
+                total: saleTotal.toFixed(2),
+            };
+            
+            sales.unshift(newSale);
+            DB.saveProducts(products); DB.saveSales(sales);
+            currentSale = newSale;
+            billingState = { name: '', phone: '', dob: '', idType: 'Aadhar', idNum: '', address: '', prodId: '', qty: '', purpose: '', cart: [] };
+            render();
+        }
+
+        // --- INVOICE RENDER LOGIC ---
+        function renderInvoiceForPrint(saleData) {
+            const container = document.getElementById('invoice-print-area');
+            let rows = '';
+            
+            if (saleData.items) {
+                saleData.items.forEach(item => {
+                    rows += `<tr>
+                        <td style="padding-top:10px; border-bottom:1px solid #eee;">
+                            <span style="font-weight:bold;">${item.productName}</span><br>
+                            <span style="font-size:12px;color:#555;">Qty: ${item.displayQty}</span><br>
+                            <span style="font-size:12px;font-style:italic;">Purpose: ${item.purpose}</span>
+                        </td>
+                        <td style="padding-top:10px; border-bottom:1px solid #eee;">₹${item.total}</td>
+                    </tr>`;
+                });
+            } else {
+                rows += `<tr><td style="padding-top:10px;">${saleData.product}</td><td style="padding-top:10px;">₹${saleData.total}</td></tr>`;
+            }
+
+            container.innerHTML = `
+                <table cellpadding="0" cellspacing="0">
+                    <tr class="top">
+                        <td colspan="2">
+                            <table>
+                                <tr>
+                                    <td class="invoice-header">INVOICE<br><span style="font-size:12px; font-weight:normal; color:#555;">JAYAM TRADERS</span></td>
+                                    <td>Bill #: <span style="font-weight:bold;">${saleData.id.toString().slice(-6)}</span><br>Date: ${saleData.date}</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr><td colspan="2" style="border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 10px;"></td></tr>
+                    <tr class="information">
+                        <td colspan="2">
+                            <table>
+                                <tr>
+                                    <td style="width: 60%;"><b>Customer:</b><br><span style="font-weight:600; font-size:16px;">${saleData.customer}</span><br>${saleData.phone}<br><span style="font-size:12px;">${saleData.address}</span></td>
+                                    <td><b>ID Proof:</b><br>${saleData.idType}<br>${saleData.idNum}</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr class="heading">
+                        <td style="background:#f3f4f6; font-weight:bold; padding: 8px;">Item / Purpose</td>
+                        <td style="background:#f3f4f6; font-weight:bold; padding: 8px;">Price</td>
+                    </tr>
+                    ${rows}
+                </table>
+                <div class="invoice-total">
+                    <span>Grand Total:</span>
+                    <span>₹${saleData.total}</span>
+                </div>
+                <div style="margin-top: 30px; font-size: 11px; color: #666; text-align: justify; border: 1px solid #ddd; padding: 8px; border-radius: 4px;">
+                    <strong>Compliance Declaration:</strong> This product is sold in strict compliance with the Poisons Act rules. The buyer has provided valid ID proof and declared the specific purpose of use.
+                </div>
+                <div style="text-align:center; font-size: 12px; margin-top: 15px; font-weight: bold;">Thank You!</div>
+            `;
+        }
+        
+        function openWhatsAppChat() {
+            let s = selectedSaleForView || currentSale;
+            if(!s) return;
+            let phone = s.phone.replace(/\D/g, ''); 
+            if(phone.length === 10) phone = '91' + phone;
+            
+            let billText = `*INVOICE: JAYAM TRADERS*\nDate: ${s.date}\nBill #: ${s.id.toString().slice(-6)}\nCustomer: ${s.customer}\n\n`;
+            if(s.items) {
+                s.items.forEach(i => {
+                    billText += `${i.productName} - ${i.displayQty} - ₹${i.total}\n(Purpose: ${i.purpose})\n`;
+                });
+            }
+            billText += `\n*TOTAL: ₹${s.total}*\n\nPlease attach the PDF for records.`;
+
+            // Alert user 
+            alert("Bill text copied. Please attach the PDF manually in WhatsApp.");
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(billText).then(() => {
+                        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(billText)}`, '_blank');
+                    }).catch(err => {
+                        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(billText)}`, '_blank');
+                    });
+                } else {
+                    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(billText)}`, '_blank');
+                }
+            } catch (e) {
+                window.open(`https://wa.me/${phone}?text=${encodeURIComponent(billText)}`, '_blank');
+            }
+        }
+        function reprintInvoice() {
+            if(selectedSaleForView) {
+                closeModal('sale-details-modal');
+                renderInvoiceForPrint(selectedSaleForView);
+                openModal('invoice-modal');
+            }
+        }
+        function resetSale() { currentSale = null; calculatedAge = null; render(); }
+
+        // --- STOCK (Enhanced) ---
+        function renderStock(container) {
+            let listHtml = '';
+            if(products.length === 0) listHtml = `<div style="text-align:center; color:var(--text-light); padding:40px;">${t('no_stock')}</div>`;
+            else {
+                products.forEach(p => {
+                    // Visual logic
+                    const isLow = p.stock < 10;
+                    const stockClass = isLow ? 'low-stock' : '';
+                    const stockColor = isLow ? 'color: var(--danger)' : 'color: var(--success)';
+                    
+                    listHtml += `
+                        <div class="stock-card ${stockClass}">
+                            <div class="stock-header">
+                                <div>
+                                    <div class="stock-title">${p.name}</div>
+                                    <div class="stock-sub">${p.concentration}</div>
+                                </div>
+                                <span class="stock-price">₹${p.price}/Kg</span>
+                            </div>
+                            <div class="stock-qty" style="${stockColor}">
+                                ${parseFloat(p.stock).toFixed(3)} <small>Kg Available</small>
+                            </div>
+                            <div class="stock-actions">
+                                <button onclick="startEdit('${p.id}')" class="btn-primary btn-sm" style="width: auto; padding: 6px 12px;">${t('edit')}</button>
+                                <button onclick="askDelete('${p.id}')" class="btn-danger btn-sm" style="width: auto; padding: 6px 12px;">${t('delete')}</button>
+                            </div>
+                        </div>`;
+                });
+            }
+
+            container.innerHTML = `
+                <div class="stock-grid">
+                    ${listHtml}
+                </div>
+                <!-- Floating Action Button -->
+                <button class="btn-float" onclick="openStockModal()">+</button>
+                <div style="height: 60px;"></div>
+            `;
+        }
+
+        function openStockModal() {
+            editingId = null;
+            document.getElementById('stock-modal-title').innerText = t('add_inventory');
+            document.getElementById('newProdName').value = '';
+            document.getElementById('newConc').value = '';
+            document.getElementById('newPrice').value = '';
+            document.getElementById('newStock').value = '';
+            document.getElementById('btn-save-stock').innerText = t('add_prod');
+            openModal('stock-modal');
+        }
+
+        function handleAddStock(e) {
+            e.preventDefault();
+            const name = document.getElementById('newProdName').value;
+            const conc = document.getElementById('newConc').value;
+            const price = parseFloat(document.getElementById('newPrice').value);
+            const stock = parseFloat(document.getElementById('newStock').value);
+
+            if (editingId) {
+                const p = products.find(x => x.id == editingId);
+                if(p) { p.name = name; p.concentration = conc; p.price = price; p.stock = stock; }
+                editingId = null;
+            } else {
+                products.push({ id: Date.now(), name, concentration: conc, price, stock });
+            }
+            DB.saveProducts(products); 
+            closeModal('stock-modal');
+            render();
+        }
+
+        function startEdit(id) {
+            const p = products.find(x => x.id == id);
+            if(!p) return;
+            editingId = id;
+            document.getElementById('stock-modal-title').innerText = t('edit_product');
+            document.getElementById('newProdName').value = p.name;
+            document.getElementById('newConc').value = p.concentration;
+            document.getElementById('newPrice').value = p.price;
+            document.getElementById('newStock').value = p.stock;
+            document.getElementById('btn-save-stock').innerText = t('update_prod');
+            openModal('stock-modal');
+        }
+
+        // New Safety Delete Logic
+        function askDelete(id) {
+            deleteId = id;
+            openModal('delete-modal');
+        }
+
+        function confirmDelete() {
+            if(deleteId) {
+                products = products.filter(p => p.id != deleteId);
+                DB.saveProducts(products);
+                deleteId = null;
+                closeModal('delete-modal');
+                render();
+            }
+        }
+
+        // --- REPORTS (Enhanced) ---
+        function renderReports(container) {
+            let salesHtml = '';
+            if(sales.length === 0) salesHtml = `<div class="card" style="text-align:center; color:var(--text-light); padding:20px;">${t('no_sales')}</div>`;
+            else {
+                // Hint text
+                salesHtml += `<div style="font-size:11px; text-align:center; color:#999; margin-bottom:10px;">${t('view_details')}</div>`;
+                sales.forEach(s => {
+                    salesHtml += `
+                        <div class="card list-item" onclick="viewSaleDetails(${s.id})">
+                            <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                                <div>
+                                    <div class="item-main">${s.customer}</div>
+                                    <div class="item-sub">${s.date} • ${s.id.toString().slice(-4)}</div>
+                                </div>
+                                <div style="text-align:right;">
+                                    <div class="item-value">₹${s.total}</div>
+                                    <div class="item-sub" style="font-size:10px; color:var(--primary);">${s.items ? s.items.length + ' Items' : '1 Item'}</div>
+                                </div>
+                            </div>
+                        </div>`;
+                });
+            }
+            container.innerHTML = `
+                <div class="card">
+                    <h3>${t('data_mgmt')}</h3><p style="font-size:12px; color:#666; margin-bottom:10px;">${t('backup_desc')}</p>
+                    <div style="display:flex; gap:10px;">
+                        <button onclick="backupData()" class="btn-success btn-sm">${t('backup_data')}</button>
+                        <button onclick="document.getElementById('restoreInput').click()" class="btn-outline btn-sm">${t('restore_data')}</button>
+                    </div>
+                    <input type="file" id="restoreInput" style="display:none" onchange="restoreData(this)" accept=".json">
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; margin-top:20px;">
+                    <h3>${t('sales_register')}</h3>
+                    <button onclick="exportExcelCSV()" class="btn-primary btn-sm" style="width:auto;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin:0;"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg> 
+                        ${t('download_csv')}
+                    </button>
+                </div>
+                ${salesHtml}`;
+        }
+
+        // New Detailed View
+        function viewSaleDetails(id) {
+            const s = sales.find(x => x.id == id);
+            if(!s) return;
+            selectedSaleForView = s;
+            
+            let itemsList = '';
+            if(s.items) {
+                s.items.forEach(i => {
+                    itemsList += `<div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #f3f4f6; font-size:13px;">
+                        <span>${i.productName} (x${i.displayQty})</span>
+                        <span>₹${i.total}</span>
+                    </div>`;
+                });
+            } else {
+                itemsList = `<div style="font-size:13px;">${s.product}</div>`;
+            }
+
+            const content = `
+                <div style="margin-bottom:15px; background:#f9fafb; padding:10px; border-radius:8px;">
+                    <div style="font-weight:bold; color:var(--primary); margin-bottom:5px;">${s.customer}</div>
+                    <div style="font-size:13px; color:#555;">${s.phone}</div>
+                    <div style="font-size:13px; color:#555;">${s.address}</div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:12px; margin-bottom:15px;">
+                    <div><strong>Date:</strong> ${s.date}</div>
+                    <div><strong>Bill #:</strong> ${s.id.toString().slice(-6)}</div>
+                    <div><strong>ID Type:</strong> ${s.idType}</div>
+                    <div><strong>ID No:</strong> ${s.idNum}</div>
+                </div>
+                <h4 style="margin:10px 0 5px 0; font-size:14px; border-bottom:1px solid #eee;">Items</h4>
+                ${itemsList}
+                <div style="text-align:right; font-weight:bold; font-size:16px; margin-top:10px; color:var(--primary);">Total: ₹${s.total}</div>
+            `;
+            document.getElementById('sale-details-content').innerHTML = content;
+            openModal('sale-details-modal');
+        }
+
+        // Modified for Excel compatibility
+        function exportExcelCSV() {
+            if(sales.length === 0) return alert(t('no_sales'));
+            
+            // BOM for Excel to read UTF-8 (Tamil) correctly
+            const BOM = "\uFEFF"; 
+            let csv = BOM + "Date,Bill No,Customer,Phone,ID Type,ID Num,Address,Products,Purpose,Total\n";
+            
+            sales.forEach(row => { 
+                let prodStr = row.product ? row.product.replace(/"/g, '""') : '';
+                let purposeStr = row.items ? row.items.map(i => i.purpose).join(' | ').replace(/"/g, '""') : '';
+                
+                // Clean CSV data
+                csv += `"${row.date}","'${row.id.toString().slice(-6)}","${row.customer}","'${row.phone}","${row.idType || ''}","'${row.idNum || ''}","${row.address || ''}","${prodStr}","${purposeStr}",${row.total}\n`; 
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'Jayam_Sales_Report.csv'; a.click();
+        }
+
+        function backupData() {
+            const data = { products: products, sales: sales, date: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `Jayam_Backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
+        }
+        function restoreData(input) {
+            const file = input.files[0]; if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if(data.products && data.sales) { products = data.products; sales = data.sales; DB.saveProducts(products); DB.saveSales(sales); alert(t('restore_success')); render(); } else { alert(t('restore_fail')); }
+                } catch(err) { alert(t('restore_fail')); }
+            }; reader.readAsText(file); input.value = '';
+        }
+        init();
+    </script>
+</body>
+</html>
